@@ -621,4 +621,4 @@ ferramenta e o modelo utilizados.
 - **Pessoa 1:** A preencher.
 - **Pessoa 2:** Claude utilizado como ferramenta de apoio para compreender o conteúdo e esclarecer dúvidas.
 - **Pessoa 3:** Claude utilizado para ajuda da aprendizagem e manipulação de expressões, funções, palavras do código.
-- **Pessoa 4:** Gemini 2.5 Flash / Antigravity utilizado para arquitetura do painel ANSI animado, interface gráfica Swing com radar 2D, buffer circular thread-safe do registro de eventos e monitor de invariantes.
+- **Pessoa 4:** Gemini utilizado para arquitetura do painel ANSI animado, interface gráfica Swing com radar 2D, buffer circular thread-safe do registro de eventos e monitor de invariantes.
