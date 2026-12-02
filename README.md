@@ -5,12 +5,12 @@ Uma torre de controle coordena o uso das pistas, e um painel no terminal mostra 
 
 ## Equipe
 
-| Pessoa | Módulo | Revisor |
-|---|---|---|
-| Aline Oliveira | Torre e filas | Pessoa 3 |
-| Ana Luisa | Aviões e ciclo de vida | Pessoa 4 |
-| M Eduarda | Pistas e exceções | Pessoa 1 |
-| Laura| Painel, config e integração | Pessoa 2 |
+| Pessoa | Numeração |Módulo | Revisor |
+|---|---|---|---|
+| Aline Oliveira | Pessoa 1| Torre e filas | Pessoa 3 |
+| Ana Luisa | Pessoa 2 | Aviões e ciclo de vida | Pessoa 4 |
+| M Eduarda | Pessoa 3 |  Pistas e exceções | Pessoa 1 |
+| Laura| Pessoa 4 | Painel, config e integração | Pessoa 2 |
 
 ## Como compilar e executar
 
