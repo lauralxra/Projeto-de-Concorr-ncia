@@ -618,7 +618,7 @@ Nenhum código externo reaproveitado até o momento.
 Cada membro da equipe registra aqui o que fez com apoio de IA generativa, indicando a
 ferramenta e o modelo utilizados.
 
-- **Pessoa 1:** A preencher.
+- **Pessoa 1:** Claude e Gemini usados para fazer consultas, na aprendizagem, para tirar dúvidas e para correções pontuais do código 
 - **Pessoa 2:** Claude utilizado como ferramenta de apoio para compreender o conteúdo e esclarecer dúvidas.
 - **Pessoa 3:** Claude utilizado para ajuda da aprendizagem e manipulação de expressões, funções, palavras do código.
 - **Pessoa 4:** Gemini utilizado para arquitetura do painel ANSI animado, interface gráfica Swing com radar 2D, buffer circular thread-safe do registro de eventos e monitor de invariantes.
