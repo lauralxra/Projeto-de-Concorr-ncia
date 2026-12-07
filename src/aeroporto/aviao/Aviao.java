@@ -71,6 +71,9 @@ public class Aviao implements Runnable {
             Thread.currentThread().interrupt();   // fim da simulação (Ctrl+C)
         } catch (ExcecaoCondicaoDeCorrida | ExcecaoTransicaoInvalida e) {
             // deixa o erro visível no painel e derruba a thread
+            if (torre != null) {
+                torre.registrarErroConcorrencia(e.getMessage());
+            }
             RegistroDeEventos.publicar("!!! ERRO no voo " + codigoVoo + ": " + e.getMessage());
             throw e;
         }

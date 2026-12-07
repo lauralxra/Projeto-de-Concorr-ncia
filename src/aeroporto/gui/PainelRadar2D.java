@@ -42,11 +42,11 @@ public class PainelRadar2D extends JPanel {
         this.setBackground(BG_RADAR);
         this.setPreferredSize(new Dimension(720, 600));
 
-        // Timer de animação visual a 60 FPS (16ms) com rotação suave e calmo
+        // Timer de animação visual a 60 FPS (16ms) com rotação lenta e suave para apresentação
         Timer timer = new Timer(16, e -> {
-            anguloRadar += 0.018;
+            anguloRadar += 0.012;
             if (anguloRadar > Math.PI * 2) anguloRadar = 0;
-            animacaoPistaOffset = (animacaoPistaOffset + 0.6) % 300;
+            animacaoPistaOffset = (animacaoPistaOffset + 0.30) % 300;
             repaint();
         });
         timer.start();
@@ -87,7 +87,44 @@ public class PainelRadar2D extends JPanel {
         // 5. Aeronaves no Céu (Fila de Pouso e Espera)
         desenharAvioesNoCeu(g2, w, h);
 
+        // 6. Alerta visual se o controle de concorrência estiver desligado (demonstração de race condition)
+        if (torre != null && !torre.isControleConcorrenciaAtivo()) {
+            desenharBannerSemConcorrencia(g2, w);
+        }
+
         g2.dispose();
+    }
+
+    private void desenharBannerSemConcorrencia(Graphics2D g2, int w) {
+        int bannerX = 250;
+        int bannerY = 148;
+        int bannerW = w - 280;
+        int bannerH = 54;
+
+        int erros = torre.getTotalErrosConcorrencia();
+        g2.setColor(erros > 0 ? new Color(180, 20, 20, 235) : new Color(160, 70, 10, 225));
+        g2.fillRoundRect(bannerX, bannerY, bannerW, bannerH, 10, 10);
+
+        g2.setColor(Color.WHITE);
+        g2.setStroke(new BasicStroke(2f));
+        g2.drawRoundRect(bannerX, bannerY, bannerW, bannerH, 10, 10);
+
+        g2.setFont(new Font("SansSerif", Font.BOLD, 13));
+        if (erros > 0) {
+            g2.drawString("💥 CONDIÇÃO DE CORRIDA DETECTADA (" + erros + "x) — EXCEÇÃO DISPARADA NA PISTA!", bannerX + 14, bannerY + 22);
+            String msg = torre.getUltimoErroConcorrencia();
+            if (msg != null) {
+                g2.setFont(new Font("Monospaced", Font.PLAIN, 11));
+                g2.setColor(new Color(255, 230, 180));
+                if (msg.length() > 95) msg = msg.substring(0, 95) + "...";
+                g2.drawString(msg, bannerX + 14, bannerY + 42);
+            }
+        } else {
+            g2.drawString("⚠ CONTROLE DE CONCORRÊNCIA DESLIGADO (#T1) — AGUARDANDO COLISÃO NA PISTA 01...", bannerX + 14, bannerY + 22);
+            g2.setFont(new Font("SansSerif", Font.PLAIN, 11));
+            g2.setColor(new Color(255, 240, 200));
+            g2.drawString("A torre está autorizando aviões sem checar se a pista está ocupada. Clique em 'Reativar Controle' para restaurar.", bannerX + 14, bannerY + 41);
+        }
     }
 
     private void desenharTerreno(Graphics2D g2, int w, int h) {

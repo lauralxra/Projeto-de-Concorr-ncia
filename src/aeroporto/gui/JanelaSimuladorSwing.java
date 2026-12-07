@@ -53,6 +53,8 @@ public class JanelaSimuladorSwing extends JFrame {
     private JProgressBar[] barrasPistas;
     private JTextArea txtLogs;
     private JComboBox<String> comboCenarios;
+    private JButton btnConcorrencia;
+    private String cenarioAtualId = "C1";
 
     private static final Color BG_DARK = new Color(13, 17, 23);
     private static final Color BG_CARD = new Color(22, 27, 34);
@@ -187,11 +189,16 @@ public class JanelaSimuladorSwing extends JFrame {
         estilizarBotao(btnManutencao, ACCENT_YELLOW);
         btnManutencao.addActionListener(e -> alternarFechamentoPista());
 
+        btnConcorrencia = new JButton("⚡ Sem Concorrência");
+        estilizarBotao(btnConcorrencia, new Color(163, 113, 247));
+        btnConcorrencia.addActionListener(e -> alternarControleConcorrencia());
+
         pnlControles.add(lblTrocar);
         pnlControles.add(comboCenarios);
         pnlControles.add(lblStatusInvariantes);
         pnlControles.add(btnEmergencia);
         pnlControles.add(btnManutencao);
+        pnlControles.add(btnConcorrencia);
         pnlControles.add(lblTempo);
 
         barra.add(pnlTitulo, BorderLayout.WEST);
@@ -375,6 +382,12 @@ public class JanelaSimuladorSwing extends JFrame {
     public synchronized void trocarCenario(String idCenario) {
         interromperThreadsAtivas();
 
+        this.cenarioAtualId = idCenario;
+        if (btnConcorrencia != null) {
+            btnConcorrencia.setText("⚡ Sem Concorrência");
+            estilizarBotao(btnConcorrencia, new Color(163, 113, 247));
+        }
+
         this.config = LeitorDeConfiguracao.carregar(idCenario);
         lblSub.setText("Cenário: " + config.getNomeCenario());
 
@@ -503,13 +516,31 @@ public class JanelaSimuladorSwing extends JFrame {
             }
         }
 
-        if (monitor != null) {
+        if (torre != null && !torre.isControleConcorrenciaAtivo()) {
+            int erros = torre.getTotalErrosConcorrencia();
+            lblStatusInvariantes.setText(erros > 0
+                    ? "💥 CONDIÇÃO DE CORRIDA (" + erros + " colisão/ões!)"
+                    : "⚠ CONTROLE DESLIGADO (modo inseguro)");
+            lblStatusInvariantes.setForeground(ACCENT_RED);
+            lblStatusInvariantes.setBorder(BorderFactory.createCompoundBorder(
+                    new LineBorder(ACCENT_RED, 1),
+                    new EmptyBorder(5, 10, 5, 10)
+            ));
+        } else if (monitor != null) {
             if (monitor.isConsistente()) {
                 lblStatusInvariantes.setText("● " + monitor.getStatusAtual());
                 lblStatusInvariantes.setForeground(ACCENT_GREEN);
+                lblStatusInvariantes.setBorder(BorderFactory.createCompoundBorder(
+                        new LineBorder(ACCENT_GREEN, 1),
+                        new EmptyBorder(5, 10, 5, 10)
+                ));
             } else {
                 lblStatusInvariantes.setText("▲ " + monitor.getStatusAtual());
                 lblStatusInvariantes.setForeground(ACCENT_RED);
+                lblStatusInvariantes.setBorder(BorderFactory.createCompoundBorder(
+                        new LineBorder(ACCENT_RED, 1),
+                        new EmptyBorder(5, 10, 5, 10)
+                ));
             }
         }
 
@@ -557,6 +588,24 @@ public class JanelaSimuladorSwing extends JFrame {
         } else {
             p.fechar("Inspeção Manual");
             RegistroDeEventos.publicar("OPERADOR: Pista " + p.getNumero() + " foi FECHADA para inspeção.");
+        }
+    }
+
+    /**
+     * Botão didático pedido em banca: desativa o controle de exclusão mútua da torre (#T1)
+     * para demonstrar ao vivo uma condição de corrida real (ExcecaoPistaOcupada).
+     * Ao clicar novamente, reativa o controle e reinicia o cenário limpo.
+     */
+    private void alternarControleConcorrencia() {
+        if (torre == null) return;
+
+        if (torre.isControleConcorrenciaAtivo()) {
+            torre.setControleConcorrenciaAtivo(false);
+            btnConcorrencia.setText("🛡 Reativar Controle");
+            estilizarBotao(btnConcorrencia, ACCENT_GREEN);
+        } else {
+            RegistroDeEventos.publicar("OPERADOR: Reativando controle de concorrência e reiniciando cenário limpo...");
+            trocarCenario(cenarioAtualId);
         }
     }
 }
