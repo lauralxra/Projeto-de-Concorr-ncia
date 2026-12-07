@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -49,6 +50,12 @@ public class TorreDeControle {
     private final Map<Pista, Autorizacao> pistasReservadas = new HashMap<>();
 
     private int pousosSeguidos = 0;
+
+    // Flag didática para demonstração ao vivo (Swing): quando false, desativa [CONTROLE-CONCORRENCIA #T1]
+    // para provocar condições de corrida reais na Pista e demonstrar por que a sincronização é essencial.
+    private volatile boolean controleConcorrenciaAtivo = true;
+    private final AtomicInteger totalErrosConcorrencia = new AtomicInteger(0);
+    private volatile String ultimoErroConcorrencia = null;
 
     // --- Estatísticas (Extra 6). Todas protegidas pela mesma trava. ---
     private final long inicioMillis = System.currentTimeMillis();
@@ -293,11 +300,73 @@ public class TorreDeControle {
     }
 
     /**
+     * Ativa ou desativa o controle de exclusão mútua das pistas (#T1) para fins didáticos.
+     * Quando desativado, a torre autoriza vários aviões simultaneamente na mesma pista,
+     * provocando ExcecaoPistaOcupada (condição de corrida real).
+     */
+    public void setControleConcorrenciaAtivo(boolean ativo) {
+        trava.lock();
+        try {
+            this.controleConcorrenciaAtivo = ativo;
+            if (!ativo) {
+                RegistroDeEventos.publicar("⚠ MODO SEM CONTROLE DE CONCORRÊNCIA ATIVADO! Torre ignorando reservas de pista.");
+                despachar();
+            } else {
+                RegistroDeEventos.publicar("🛡 Controle de concorrência REATIVADO na torre.");
+            }
+        } finally {
+            trava.unlock();
+        }
+    }
+
+    public boolean isControleConcorrenciaAtivo() {
+        return controleConcorrenciaAtivo;
+    }
+
+    /** Registra uma condição de corrida capturada por um avião para exibição no painel. */
+    public void registrarErroConcorrencia(String mensagem) {
+        totalErrosConcorrencia.incrementAndGet();
+        ultimoErroConcorrencia = mensagem;
+    }
+
+    public int getTotalErrosConcorrencia() {
+        return totalErrosConcorrencia.get();
+    }
+
+    public String getUltimoErroConcorrencia() {
+        return ultimoErroConcorrencia;
+    }
+
+    /**
      * Distribui as pistas livres para quem está nas filas.
      * Só pode ser chamado com a trava pega.
      */
     private void despachar() {
         boolean concedeuAlguma = false;
+
+        // MODO DIDÁTICO SEM CONTROLE: desliga #T1 e manda todos da fila direto para a Pista 1,
+        // sem checar pistasReservadas nem pista.estaLivre() — provocando colisão real (ExcecaoPistaOcupada)!
+        if (!controleConcorrenciaAtivo) {
+            Pista pistaAlvo = pistas.get(0);
+            while (true) {
+                TipoOperacao tipo = escolherProximaOperacao();
+                if (tipo == null) break;
+
+                FilaDeEspera fila = filaDe(tipo);
+                Aviao escolhido = fila.retirarProximo();
+                if (escolhido == null) break;
+
+                Autorizacao aut = new Autorizacao(escolhido, pistaAlvo, tipo);
+                pistasReservadas.put(pistaAlvo, aut);
+                autorizacoesPendentes.put(escolhido, aut);
+                contabilizarEspera(aut);
+                concedeuAlguma = true;
+
+                RegistroDeEventos.publicar("⚠ [SEM CONTROLE] Torre autorizou " + aut + " SEM verificar se a pista está livre!");
+            }
+            if (concedeuAlguma) autorizacaoDisponivel.signalAll();
+            return;
+        }
 
         for (Pista pista : pistas) {
             // [CONTROLE-CONCORRENCIA #T1] Comentar esta linha faz a torre entregar a mesma
