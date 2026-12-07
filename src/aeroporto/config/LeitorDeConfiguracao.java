@@ -21,22 +21,27 @@ public final class LeitorDeConfiguracao {
      * Se argumento for nulo ou vazio, retorna C1 por padrão.
      */
     public static Configuracao carregar(String argumento) {
-        if (argumento == null || argumento.trim().isEmpty() || argumento.equalsIgnoreCase("C1")) {
-            return Configuracao.cenarioC1();
-        }
-        if (argumento.equalsIgnoreCase("C2")) {
-            return Configuracao.cenarioC2();
+        String arg = (argumento == null || argumento.trim().isEmpty()) ? "C1" : argumento.trim();
+
+        // Se for C1 ou C2, prioriza o arquivo cenarios/C1.properties ou cenarios/C2.properties
+        // para que edições no arquivo .properties reflitam tanto no terminal quanto no Swing.
+        if (arg.equalsIgnoreCase("C1") || arg.equalsIgnoreCase("C2")) {
+            File arquivoPadrao = new File("cenarios", arg.toUpperCase() + ".properties");
+            if (arquivoPadrao.exists() && arquivoPadrao.isFile()) {
+                return carregarDeArquivo(arquivoPadrao);
+            }
+            return arg.equalsIgnoreCase("C1") ? Configuracao.cenarioC1() : Configuracao.cenarioC2();
         }
 
         // Tenta ler como arquivo no disco
-        File arquivo = new File(argumento);
+        File arquivo = new File(arg);
         if (!arquivo.exists() || !arquivo.isFile()) {
             // Tenta procurar na pasta cenarios/ se o usuário passou só o nome
-            File arquivoNaPasta = new File("cenarios", argumento.endsWith(".properties") ? argumento : argumento + ".properties");
+            File arquivoNaPasta = new File("cenarios", arg.endsWith(".properties") ? arg : arg + ".properties");
             if (arquivoNaPasta.exists()) {
                 arquivo = arquivoNaPasta;
             } else {
-                throw new ExcecaoConfiguracaoInvalida("Arquivo de configuração não encontrado: " + argumento);
+                throw new ExcecaoConfiguracaoInvalida("Arquivo de configuração não encontrado: " + arg);
             }
         }
 

@@ -94,17 +94,17 @@ public class Configuracao {
                 2,          // pistas
                 3,          // pousos iniciais
                 3,          // decolagens iniciais
-                120,        // painel a cada 120ms
-                3500,       // voo: 3.5s
-                3000,       // solo: 3.0s
-                2500,       // operação na pista: 2.5s (dá tempo de ver!)
-                40_000,     // autonomia: 40s
+                250,        // painel a cada 250ms
+                6000,       // voo: 6.0s
+                6000,       // solo: 6.0s
+                5000,       // operação na pista: 5.0s (bem lento para acompanhar!)
+                70_000,     // autonomia: 70s
                 0.30,       // abaixo de 30% vira emergência
-                6000,       // aging: 6s
+                12_000,     // aging: 12s
                 2,          // no máx 2 pousos seguidos antes de alternar
                 true,       // manutenção ligada
-                15_000,     // fecha a cada 15s
-                4000        // fica fechada por 4s
+                25_000,     // fecha a cada 25s
+                8000        // fica fechada por 8s
         );
     }
 
@@ -114,17 +114,17 @@ public class Configuracao {
                 1,          // 1 pista
                 4,          // 4 aviões querendo pousar
                 0,          // 0 decolando inicialmente
-                120,        // painel a cada 120ms
-                3000,       // voo: 3.0s
-                3000,       // solo: 3.0s
-                2200,       // operação na pista: 2.2s
-                35_000,     // autonomia: 35s
+                250,        // painel a cada 250ms
+                6000,       // voo: 6.0s
+                6000,       // solo: 6.0s
+                4500,       // operação na pista: 4.5s
+                65_000,     // autonomia: 65s
                 0.35,       // abaixo de 35% vira emergência
-                5000,       // aging: 5s
+                10_000,     // aging: 10s
                 2,          // alternância
                 false,      // manutenção desligada (com 1 pista não pode fechar)
-                15_000,
-                4000
+                25_000,
+                8000
         );
     }
 
